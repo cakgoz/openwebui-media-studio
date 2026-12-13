@@ -1,0 +1,32 @@
+# Example: Open WebUI in Docker talking to ComfyUI and a TTS server that
+# run on the same host (or anywhere on your network).
+#
+# ComfyUI and the TTS server are not included here because both need a GPU
+# setup that differs per machine. Run them the way their projects describe:
+#   - ComfyUI:            https://github.com/comfyanonymous/ComfyUI   (default port 8188)
+#   - Chatterbox TTS API: https://github.com/travisvn/chatterbox-tts-api (default port 4123)
+#   - or any other OpenAI-compatible TTS server (Kokoro-FastAPI, openedai-speech, ...)
+#
+# Then set the tool's Valves to:
+#   comfyui_url = http://host.docker.internal:8188
+#   tts_url     = http://host.docker.internal:4123/v1
+#
+# Start with:  docker compose -f docker-compose.example.yml up -d
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui:/app/backend/data
+      # Optional: make workflow files readable so a Valve can point at
+      # /app/backend/data/media-studio/wan22_ti2v_5b_api.json
+      - ./workflows:/app/backend/data/media-studio:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  open-webui:

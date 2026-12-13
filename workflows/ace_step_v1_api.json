@@ -1,0 +1,145 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "ace_step_v1_3.5b.safetensors"
+    },
+    "_meta": {
+      "title": "Load Checkpoint"
+    }
+  },
+  "2": {
+    "class_type": "TextEncodeAceStepAudio",
+    "inputs": {
+      "tags": "{{tags}}",
+      "lyrics": "{{lyrics}}",
+      "lyrics_strength": 0.99,
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "TextEncodeAceStepAudio"
+    }
+  },
+  "3": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ConditioningZeroOut"
+    }
+  },
+  "4": {
+    "class_type": "EmptyAceStepLatentAudio",
+    "inputs": {
+      "seconds": "{{seconds}}",
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "EmptyAceStepLatentAudio"
+    }
+  },
+  "5": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "shift": 5.0,
+      "model": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ModelSamplingSD3"
+    }
+  },
+  "6": {
+    "class_type": "LatentOperationTonemapReinhard",
+    "inputs": {
+      "multiplier": 1.0
+    },
+    "_meta": {
+      "title": "LatentOperationTonemapReinhard"
+    }
+  },
+  "7": {
+    "class_type": "LatentApplyOperationCFG",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "operation": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LatentApplyOperationCFG"
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": "{{seed}}",
+      "steps": 50,
+      "cfg": 5.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": [
+        "7",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "9": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "8",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "VAE Decode Audio"
+    }
+  },
+  "10": {
+    "class_type": "SaveAudio",
+    "inputs": {
+      "filename_prefix": "media-studio/music",
+      "audio": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Audio"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+[project]
+name = "openwebui-media-studio"
+version = "0.1.0"
+description = "Open WebUI tool that generates speech, video and music with your own TTS and ComfyUI servers."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27", "pydantic>=2", "fastapi>=0.110"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]  # long docstrings and Valve descriptions are read by the model and the UI
